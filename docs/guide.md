@@ -66,7 +66,7 @@ After a goal ends, reassess each new user-requested task under the same rules. A
 
 ### Configuration and execution
 
-After activation, read `config.yaml` on each use and create it only if missing. Every setting explains its current value, accepted values, effects, and default. Use user-specified settings; otherwise default to privacy mode and Conventional Commits. Keep recorded settings across goals and change them at the user's request.
+After activation, read `config.yaml` on each use and create it only if missing. Every setting explains its current value, accepted values, effects, and default. Use user-specified settings; otherwise default to privacy mode, Conventional Commits, and English commit descriptions (`commit.language: en`). Keep recorded settings across goals and change them at the user's request.
 
 Initialization creates `memory.md` and the fixed `roadmap/` under the selected state directory and `private/work/` in both modes. Goal documents live inside `roadmap/`, with separate overview, status, context, milestone plan, plan-change history, and execution history. The initial plan must cover every stated goal completely.
 
@@ -92,7 +92,7 @@ Phase-style (optional):
 Phase X.Y: <description>
 ```
 
-Description defaults to English. Use another language only when the user asks.
+Descriptions use `commit.language` from `config.yaml` (default `en`). Keep commit types and Phase-style prefixes unchanged.
 
 When a major milestone is complete, the agent must perform a standalone milestone review checkpoint before moving on. It uses the last planned phase label with a review suffix, confirms scope, simplifies milestone work, runs the broadest relevant verification, reviews for regressions or integration gaps, debugs and fixes in-scope issues, reruns verification, records progress, and commits the closeout.
 
@@ -139,11 +139,21 @@ Generate `config.yaml` with explanations in the user's language. Users edit the 
 # privacy: Keep them under Git-ignored private/.
 mode: privacy
 
-# Commit subject format. Default: conventional.
-# conventional: Conventional Commits, e.g. feat(auth): add login.
-# phase: Phase-style, e.g. Phase 1.1: add login.
-commit_message_style: conventional
+commit:
+  # Commit subject format. Default: conventional.
+  # conventional: Conventional Commits, e.g. feat(auth): add login.
+  # phase: Phase-style, e.g. Phase 1.1: add login.
+  # Apply a style change to unfinished commit targets in the active plan.
+  style: conventional
+
+  # Commit description language code. Default: en (English).
+  # Examples: zh (Chinese), ja (Japanese), zh-CN (Simplified Chinese).
+  # Independent of configuration comments, memory, and roadmap record language.
+  # Apply a language change to unfinished commit targets in the active plan.
+  language: en
 ```
+
+Commit settings use the nested `commit.style` and `commit.language` keys. Flat legacy configuration is not supported and is rejected without changes. Set the initial description language with `--commit-message-language zh` (default `en`); other language codes such as `ja` and `zh-CN` are accepted. This does not change `--language en|zh`, which selects configuration comments and memory templates, or the goal input’s `language`, which selects generated record prose. Initialization preserves existing settings and rejects conflicting overrides; edit the YAML only for user-requested changes, then update unfinished commit targets.
 
 On a visibility-mode change, create or reuse the destination `roadmap/`, check conflicts, move active goal contents into it, and move `config.yaml` and `memory.md` into its parent state directory. Check all destinations before moving and reconcile competing memory copies without overwriting either. Preserve the source directory, content, and internal links. Existing archives, private notes, and work stay in place. When switching to privacy, include removal of old tracked active paths in the next relevant commit; existing Git history remains.
 
@@ -172,7 +182,7 @@ python3 /path/to/skill/scripts/create_goal.py --project /path/to/project
 python3 /path/to/skill/scripts/archive_goal.py --project /path/to/project --title old-goal-summary
 ```
 
-Initialization creates annotated YAML configuration, the project memory template, fixed empty directories, and the private Git ignore rule. Omit `--mode` for privacy on first use or to retain existing configuration on resume. Use `--mode collaborative` or `--commit-message-style phase` for user-selected initial settings. Changing the default does not migrate existing projects. Existing configuration, memory, and complete goal documents are preserved; recover partial state first. The agent sends structured JSON on standard input to `create_goal.py`, which validates content and fills templates to generate six actual documents with unchecked plan items. It records roadmap generation in progress and the initial plan baseline in changelog. Read [structured goal input](../references/goal-input.md) for the complete schema and invocation. Before replacing a terminal goal, validate new content with `--check-only`, archive the old goal, then run creation with the same input. Archiving reads configuration, moves the goal contents, and leaves the fixed roadmap directory empty. Configuration, memory, and work persist. See [helper commands](../references/project-state.md#helper-commands) for status and recovery.
+Initialization creates annotated YAML configuration, the project memory template, fixed empty directories, and the private Git ignore rule. Omit `--mode` for privacy on first use or to retain existing configuration on resume. Use `--mode collaborative` or `--commit-message-style phase` for user-selected initial settings. Changing the default does not migrate existing projects. Existing valid configuration, memory, and complete goal documents are preserved; recover partial state first. The agent sends structured JSON on standard input to `create_goal.py`, which validates content and fills templates to generate six actual documents with unchecked plan items. It records roadmap generation in progress and the initial plan baseline in changelog. Read [structured goal input](../references/goal-input.md) for the complete schema and invocation. Before replacing a terminal goal, validate new content with `--check-only`, archive the old goal, then run creation with the same input. Archiving reads configuration, moves the goal contents, and leaves the fixed roadmap directory empty. Configuration, memory, and work persist. See [helper commands](../references/project-state.md#helper-commands) for status and recovery.
 
 ### Roadmap documents
 

@@ -66,7 +66,7 @@ https://github.com/yjrszcq/checkpoint-karpathy-development
 
 ### 配置与执行
 
-启用后先读取 `config.yaml`，仅在缺失时创建。配置记录可见性模式和提交风格，每项都注明当前值、可填值的作用和默认值。用户指定的设置按要求填，其余默认隐私模式和 Conventional Commits；已有值持续沿用，用户要求时修改。
+启用后先读取 `config.yaml`，仅在缺失时创建。配置记录可见性模式，以及 `commit` 下的提交风格和语言，每项都注明当前值、可填值的作用和默认值。用户指定的设置按要求填，其余默认隐私模式、Conventional Commits 和英文提交描述；已有值持续沿用，用户要求时修改。
 
 初始化时在所选模式下创建 `memory.md` 和固定的 `roadmap/`，同时创建两种模式共用的 `private/work/`。目标文档全部放在 `roadmap/` 中，分别记录总览、状态、背景、里程碑计划、计划变更历史和执行历史。初次规划须完整覆盖全部目标。
 
@@ -92,7 +92,7 @@ type(scope): <描述>
 Phase X.Y: <描述>
 ```
 
-描述默认英文，只有用户明确要求时才使用中文或其他语言。
+描述使用 `config.yaml` 中的 `commit.language`，默认 `en`（英文）；提交类型和 Phase 格式前缀保持原有语法。
 
 当一个大阶段完成时，agent 必须先单独执行 milestone review checkpoint 再继续。这个 checkpoint 沿用最后一个规划阶段的编号并添加复核后缀，先确认范围，再精简本大阶段工作，运行最完整且相关的验证，审查回归或集成缺口，debug 并修复范围内的问题，重新验证，记录 progress，并提交这次收尾。
 
@@ -139,11 +139,21 @@ Phase X.Y: <描述>
 # privacy：隐私模式，放在 Git 忽略的 private/ 下。
 mode: privacy
 
-# 提交信息格式，默认 conventional。
-# conventional：约定式提交，例如 feat(auth): add login。
-# phase：阶段式提交，例如 Phase 1.1: add login。
-commit_message_style: conventional
+commit:
+  # 提交信息格式，默认 conventional。
+  # conventional：约定式提交，例如 feat(auth): add login。
+  # phase：阶段式提交，例如 Phase 1.1: add login。
+  # 修改风格后，同步更新活动计划中尚未完成的提交目标。
+  style: conventional
+
+  # 提交描述的语言代码，默认 en（英文）。
+  # 例如 zh（中文）、ja（日文）、zh-CN（简体中文）。
+  # 与配置注释、项目记忆及路线图记录的语言相互独立。
+  # 修改语言后，同步更新活动计划中尚未完成的提交目标。
+  language: en
 ```
+
+提交设置使用分级配置 `commit.style` 和 `commit.language`，不兼容旧版扁平配置；脚本会拒绝旧配置且不改动文件。首次初始化可用 `--commit-message-language zh` 设置提交描述语言，默认 `en`，也接受 `ja`、`zh-CN` 等语言代码。此参数不改变控制配置注释和记忆模板的 `--language en|zh`，也不改变目标输入中控制生成记录文案的 `language`。重复初始化保留已有设置并拒绝冲突覆盖；用户要求更改时编辑 YAML，并更新尚未完成的提交目标。
 
 切换协作／隐私模式时，在目标位置创建或复用 `roadmap/`，先检查冲突，再将活动目标内容迁入该目录、将 `config.yaml` 和 `memory.md` 迁入其上一级状态目录。移动前检查全部目标位置的冲突；若两处都有记忆，先核对合并，不能覆盖任一副本。保留源目录，保全文档内容及内部链接。已有归档、隐私笔记和 work 保留原位。切到隐私模式时，在下次相关提交中移除旧路径的跟踪；已有 Git 历史仍然存在。
 

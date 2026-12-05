@@ -4,8 +4,15 @@
 # A mode change requires moving the active config, memory, and roadmap to the matching location.
 mode: ${mode}
 
-# Commit subject format. Default: conventional.
-# conventional: Conventional Commits, e.g. feat(auth): add login.
-# phase: Phase-style, e.g. Phase 1.1: add login.
-# Apply a style change to unfinished commit targets in the active plan.
-commit_message_style: ${commit_message_style}
+commit:
+  # Commit subject format. Default: conventional.
+  # conventional: Conventional Commits, e.g. feat(auth): add login.
+  # phase: Phase-style, e.g. Phase 1.1: add login.
+  # Apply a style change to unfinished commit targets in the active plan.
+  style: ${commit_style}
+
+  # Commit description language code. Default: en (English).
+  # Examples: zh (Chinese), ja (Japanese), zh-CN (Simplified Chinese).
+  # Independent of configuration comments, memory, and roadmap record language.
+  # Apply a language change to unfinished commit targets in the active plan.
+  language: ${commit_language}

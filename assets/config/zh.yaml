@@ -4,8 +4,15 @@
 # 切换模式时，需将活动配置、memory 和 roadmap 一起迁到对应位置。
 mode: ${mode}
 
-# 提交信息格式，默认 conventional。
-# conventional：约定式提交，例如 feat(auth): add login。
-# phase：阶段式提交，例如 Phase 1.1: add login。
-# 修改风格后，同步更新活动计划中尚未完成的提交目标。
-commit_message_style: ${commit_message_style}
+commit:
+  # 提交信息格式，默认 conventional。
+  # conventional：约定式提交，例如 feat(auth): add login。
+  # phase：阶段式提交，例如 Phase 1.1: add login。
+  # 修改风格后，同步更新活动计划中尚未完成的提交目标。
+  style: ${commit_style}
+
+  # 提交描述的语言代码，默认 en（英文）。
+  # 例如 zh（中文）、ja（日文）、zh-CN（简体中文）。
+  # 与配置注释、项目记忆及路线图记录的语言相互独立。
+  # 修改语言后，同步更新活动计划中尚未完成的提交目标。
+  language: ${commit_language}

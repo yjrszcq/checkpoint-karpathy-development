@@ -36,7 +36,10 @@ After deciding to activate or resume under the applicability rules, look for `co
 | Setting | Values | Default |
 |---|---|---|
 | `mode` | `collaborative`, `privacy` | `privacy` |
-| `commit_message_style` | `conventional`, `phase` | `conventional` |
+| `commit.style` | `conventional`, `phase` | `conventional` |
+| `commit.language` | Language code, e.g. `en`, `zh`, `ja`, `zh-CN` | `en` |
+
+Configuration uses top-level `mode` and a `commit` mapping containing `style` and `language`. Flat legacy configuration is unsupported; scripts reject it without changing files. Commit description language is independent of configuration comments, memory, and roadmap record language.
 
 Create configuration only if missing, using user choices and defaults for unspecified settings. Explain every setting's purpose, accepted values and effects, and default in the user's language. Retain existing values when filling missing settings. Keep configuration across goals and archives; change settings only at the user's request. On first use, briefly state the recorded choices and proceed without asking the user to choose unspecified values.
 
@@ -51,7 +54,7 @@ Use the bundled [initialization command](scripts/init_project.py) to create conf
 
 Before initializing directories, creating configuration, filling missing settings, or changing visibility mode, read [Project state operations](references/project-state.md#configuration-and-initialization). It defines the annotated configuration and directory operations. For archiving, read its [Archiving procedure](references/project-state.md#archiving) before moving files.
 
-On requested settings changes, apply only the requested values to subsequent work. Update uncompleted commit targets for a commit-style change. During visibility-mode changes, move active goal contents into the destination `roadmap/` and configuration and `memory.md` into its parent state directory without overwriting state. Check conflicts for all destinations before moving; preserve existing memory and reconcile competing copies before proceeding. Keep fixed directories, archives, private notes, and work in place as specified by the project-state procedure.
+On requested settings changes, apply only the requested values to subsequent work. Update uncompleted commit targets for a change to `commit.style` or `commit.language`. During visibility-mode changes, move active goal contents into the destination `roadmap/` and configuration and `memory.md` into its parent state directory without overwriting state. Check conflicts for all destinations before moving; preserve existing memory and reconcile competing copies before proceeding. Keep fixed directories, archives, private notes, and work in place as specified by the project-state procedure.
 
 ## Start or resume
 
@@ -172,7 +175,7 @@ For every checkpoint, perform these steps in order:
 1. Run `git status` and `git diff` before staging; inspect relevant changes.
 2. Stage only relevant project and state files, preserving privacy policy and unrelated user changes.
 3. Run `git diff --staged` and inspect it before committing.
-4. Commit with the style in `config.yaml`, using a concise, specific, action-oriented description. Descriptions default to English; use another language only at the user's request.
+4. Commit with the style in `config.yaml`, using a concise, specific, action-oriented description. Use `commit.language` from `config.yaml` for descriptions (default `en`). Keep Conventional Commit types and Phase-style prefixes in their required syntax.
 
 | Style | Normal checkpoint | Milestone review |
 |---|---|---|

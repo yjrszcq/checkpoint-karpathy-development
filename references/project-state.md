@@ -9,7 +9,7 @@ First apply [Activation and applicability](../SKILL.md#activation-and-applicabil
 After activation or when inspecting a possible continuing goal, look for `config.yaml` in `.checkpoint-karpathy/` and `.checkpoint-karpathy/private/`.
 
 - Read an existing configuration and use its settings across conversations and goals. Change settings only at the user's request.
-- Create it only if missing, before planning. Use each user-specified setting and the default for anything unspecified: privacy mode and Conventional Commits. Existing configuration is not migrated when defaults change.
+- Create it only if missing, before planning. Use each user-specified setting and the default for anything unspecified: privacy mode, Conventional Commits, and English commit descriptions. Existing configuration is not migrated when defaults change.
 - If both locations contain a configuration, resolve which is active with the user before proceeding.
 - Preserve existing planning content when initializing configuration or filling missing settings. Retain recorded values and add only missing settings with their descriptions and defaults.
 
@@ -21,17 +21,27 @@ Generate a configuration that explains every setting, its accepted values, effec
 # privacy: Keep them under Git-ignored private/.
 mode: privacy
 
-# Commit subject format. Default: conventional.
-# conventional: Conventional Commits, e.g. feat(auth): add login.
-# phase: Phase-style, e.g. Phase 1.1: add login.
-commit_message_style: conventional
+commit:
+  # Commit subject format. Default: conventional.
+  # conventional: Conventional Commits, e.g. feat(auth): add login.
+  # phase: Phase-style, e.g. Phase 1.1: add login.
+  # Apply a style change to unfinished commit targets in the active plan.
+  style: conventional
+
+  # Commit description language code. Default: en (English).
+  # Examples: zh (Chinese), ja (Japanese), zh-CN (Simplified Chinese).
+  # Independent of configuration comments, memory, and roadmap record language.
+  # Apply a language change to unfinished commit targets in the active plan.
+  language: en
 ```
+
+Commit settings use the nested `commit.style` and `commit.language` keys. Flat legacy configuration is not supported and is rejected without changes. Set the initial description language with `--commit-message-language zh` (default `en`); other language codes such as `ja` and `zh-CN` are accepted. This does not change `--language en|zh`, which selects configuration comments and memory templates, or the goal input’s `language`, which selects generated record prose. Initialization preserves existing settings and rejects conflicting overrides; edit the YAML only for user-requested changes, then update unfinished commit targets.
 
 The state directory is `.checkpoint-karpathy/` in collaborative mode and `.checkpoint-karpathy/private/` in privacy mode. `config.yaml` sits directly in that directory, alongside `memory.md` and the fixed `roadmap/` directory.
 
 During initialization, create the selected state directory and its `roadmap/` and `memory.md`, plus `.checkpoint-karpathy/private/work/` in both modes. Reuse existing directories and ensure `.checkpoint-karpathy/private/` is ignored by Git. Create work categories and `archive/` only as needed.
 
-When the user requests settings changes, update only the requested values and apply them to subsequent work. Update uncompleted commit targets for a commit-style change.
+When the user requests settings changes, update only the requested values and apply them to subsequent work. Update uncompleted commit targets for a change to `commit.style` or `commit.language`.
 
 ### Project memory
 

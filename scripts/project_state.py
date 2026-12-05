@@ -68,18 +68,29 @@ def read_config(project):
         return None, None
     path = found[0]
     config = yaml.load(path.read_text(encoding="utf-8"), Loader=ConfigLoader)
-    if not isinstance(config, dict) or set(config) != {"mode", "commit_message_style"}:
-        raise StateError(f"Expected mode and commit_message_style in {path}; reconcile configuration before proceeding.")
-    if config["mode"] not in MODES or config["commit_message_style"] not in STYLES:
+    if not isinstance(config, dict) or set(config) != {"mode", "commit"}:
+        raise StateError(f"Expected mode and commit in {path}; reconcile configuration before proceeding.")
+    commit = config["commit"]
+    if not isinstance(commit, dict) or set(commit) != {"style", "language"}:
+        raise StateError(f"Expected commit.style and commit.language in {path}.")
+    if config["mode"] not in MODES or commit["style"] not in STYLES:
         raise StateError(f"Invalid configuration values in {path}.")
+    validate_commit_language(commit["language"])
     if path.parent != paths[config["mode"]]:
         raise StateError(f"Configuration mode and location disagree: {path}. Complete the requested mode change first.")
     return path, config
 
 
-def config_text(mode, style, language):
+def validate_commit_language(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*", value):
+        raise StateError("commit.language must be a language code, e.g. en, zh, ja, or zh-CN.")
+    return value
+
+
+def config_text(mode, style, language, commit_language="en"):
     template = (PACKAGE / "assets/config" / f"{language}.yaml").read_text(encoding="utf-8")
-    return Template(template).substitute(mode=mode, commit_message_style=style)
+    return Template(template).substitute(mode=mode, commit_style=style,
+                                        commit_language=validate_commit_language(commit_language))
 
 
 def ensure_ignore(project):
@@ -109,11 +120,14 @@ def move(source, destination):
     source.rename(destination)
 
 
-def initialize(project, mode=None, style=None, language="en"):
+def initialize(project, mode=None, style=None, language="en", commit_language=None):
     config_path, config = read_config(project)
     if mode is None:
         mode = config["mode"] if config else "privacy"
-    if config and (config["mode"] != mode or (style and config["commit_message_style"] != style)):
+    if commit_language is not None:
+        validate_commit_language(commit_language)
+    if config and (config["mode"] != mode or (style and config["commit"]["style"] != style) or (
+            commit_language is not None and config["commit"]["language"] != commit_language)):
         raise StateError("Initialization preserves existing configuration. Apply user-requested settings changes separately.")
     paths = state_paths(project)
     state = paths[mode]
@@ -130,7 +144,7 @@ def initialize(project, mode=None, style=None, language="en"):
     new_memory = (PACKAGE / "assets/memory" / f"{language}.md").read_text(encoding="utf-8") if not memory.exists() else None
     # Validate the ignore file before creating state.
     local_path(project, project / ".gitignore")
-    new_config = config_text(mode, style or "conventional", language) if config_path is None else None
+    new_config = config_text(mode, style or "conventional", language, commit_language or "en") if config_path is None else None
     roadmap.mkdir(parents=True, exist_ok=True)
     local_path(project, project / ".checkpoint-karpathy/private/work").mkdir(parents=True, exist_ok=True)
     ensure_ignore(project)
@@ -151,7 +165,7 @@ def create(project, payload, check_only=False):
     if config is None:
         raise StateError("No config.yaml found. Run init_project.py first.")
     # Render and validate the complete set before changing any project files.
-    documents = render_goal(payload, config["commit_message_style"], PACKAGE)
+    documents = render_goal(payload, config["commit"]["style"], PACKAGE)
     roadmap = local_path(project, config_path.parent / "roadmap")
     other_mode = MODES[1 - MODES.index(config["mode"])]
     other = local_path(project, state_paths(project)[other_mode] / "roadmap")
@@ -255,6 +269,7 @@ def main(command):
     if command == "init":
         parser.add_argument("--mode", choices=MODES, help="Visibility mode (default: existing configuration, or privacy for a new project).")
         parser.add_argument("--commit-message-style", choices=STYLES)
+        parser.add_argument("--commit-message-language", help="Commit description language code (default: en); independent of --language.")
         parser.add_argument("--language", choices=("en", "zh"), default="en", help="New configuration comments and memory template language (default: en).")
     elif command == "create":
         parser.add_argument("--check-only", action="store_true", help="Validate JSON and render templates without writing, including while an old goal exists.")
@@ -266,7 +281,7 @@ def main(command):
         parser.error(f"Project directory does not exist: {project}")
     try:
         if command == "init":
-            print(f"Initialized directories, configuration, and project memory. Roadmap: {initialize(project, args.mode, args.commit_message_style, args.language)}")
+            print(f"Initialized directories, configuration, and project memory. Roadmap: {initialize(project, args.mode, args.commit_message_style, args.language, args.commit_message_language)}")
         elif command == "create":
             from goal_documents import unique_object
 

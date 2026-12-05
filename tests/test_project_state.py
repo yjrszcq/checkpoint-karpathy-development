@@ -73,7 +73,7 @@ class ProjectStateTests(unittest.TestCase):
         self.invoke("init_project.py")
         folder = self.base / "private"
         self.assertEqual(yaml.safe_load((folder / "config.yaml").read_text()),
-                         {"mode": "privacy", "commit_message_style": "conventional"})
+                         {"mode": "privacy", "commit": {"style": "conventional", "language": "en"}})
         self.assertTrue((folder / "memory.md").is_file())
         self.assertTrue((folder / "roadmap").is_dir())
         self.assertFalse((self.base / "config.yaml").exists())
@@ -102,11 +102,51 @@ class ProjectStateTests(unittest.TestCase):
                 self.assertEqual(state.initialize(project), roadmap)
                 self.assertEqual(self.snapshot(project), before)
 
+    def test_commit_language_is_independent_and_retained_across_lifecycle(self):
+        self.invoke("init_project.py", "--language", "en", "--commit-message-language", "zh-CN")
+        config = self.base / "private/config.yaml"
+        self.assertEqual(yaml.safe_load(config.read_text())["commit"],
+                         {"style": "conventional", "language": "zh-CN"})
+        self.assertIn("## Lessons Learned", (config.parent / "memory.md").read_text())
+        before = self.snapshot(self.project)
+        self.invoke("init_project.py", "--language", "zh")
+        self.assertEqual(self.snapshot(self.project), before)
+        self.invoke("init_project.py", "--commit-message-language", "ja", success=False)
+        self.assertEqual(self.snapshot(self.project), before)
+        payload = self.payload()
+        payload["language"] = "en"
+        milestone = payload["milestones"][0]
+        milestone["phases"][0]["commit"] = "feat(core): 实现用户需求"
+        milestone["review"]["commit"] = "chore(review): 复核用户需求"
+        self.invoke("create_goal.py", payload=payload)
+        roadmap = config.parent / "roadmap"
+        self.assertIn("feat(core): 实现用户需求", (roadmap / "milestones.md").read_text())
+        self.terminal(roadmap)
+        original = config.read_bytes()
+        self.invoke("archive_goal.py", "--title", "finished-goal")
+        self.assertEqual(config.read_bytes(), original)
+
+    def test_invalid_commit_languages_fail_without_writes(self):
+        for value in ("", "中文", "en\nzh", " en", "en_ US", "../zh"):
+            with self.subTest(value=value):
+                before = self.snapshot(self.project)
+                self.invoke("init_project.py", "--commit-message-language", value, success=False)
+                self.assertEqual(self.snapshot(self.project), before)
+        folder, _ = self.initialize()
+        path = folder / "config.yaml"
+        for value in (None, 42, [], {}, "", "en\nzh"):
+            with self.subTest(value=value):
+                path.write_text(yaml.safe_dump({"mode": "collaborative", "commit": {
+                    "style": "conventional", "language": value}}))
+                before = self.snapshot(self.project)
+                self.invoke("init_project.py", success=False)
+                self.assertEqual(self.snapshot(self.project), before)
+
     def test_initialization_modes_defaults_and_private_ignore(self):
         (self.project / ".gitignore").write_text("existing-rule")
         self.invoke("init_project.py", "--mode", "privacy", "--language", "zh", "--commit-message-style", "phase")
         config = self.base / "private/config.yaml"
-        self.assertEqual(yaml.safe_load(config.read_text()), {"mode": "privacy", "commit_message_style": "phase"})
+        self.assertEqual(yaml.safe_load(config.read_text()), {"mode": "privacy", "commit": {"style": "phase", "language": "en"}})
         self.assertIn("默认", config.read_text())
         self.assertIn("conventional", config.read_text())
         self.assertTrue((self.base / "private/work").is_dir())
@@ -168,7 +208,7 @@ class ProjectStateTests(unittest.TestCase):
         before = self.snapshot(self.project)
         self.invoke("init_project.py", "--mode", "collaborative", "--language", "zh")
         self.assertEqual(self.snapshot(self.project), before)
-        self.assertEqual(yaml.safe_load(config.read_text())["commit_message_style"], "conventional")
+        self.assertEqual(yaml.safe_load(config.read_text())["commit"]["style"], "conventional")
         self.invoke("init_project.py", "--mode", "privacy", success=False)
         self.invoke("init_project.py", "--mode", "collaborative", "--commit-message-style", "phase", success=False)
         self.assertEqual(self.snapshot(self.project), before)
@@ -211,6 +251,11 @@ class ProjectStateTests(unittest.TestCase):
         folder, _ = self.initialize()
         config = folder / "config.yaml"
         variants = (
+            "mode: collaborative\ncommit:\n  style: conventional\n  style: phase\n  language: en\n",
+            "mode: collaborative\ncommit:\n  style: conventional\n",
+            "mode: collaborative\ncommit: conventional\n",
+            "mode: collaborative\ncommit:\n  style: invalid\n  language: en\n",
+            "mode: collaborative\ncommit:\n  style: conventional\n  language: en\n  extra: value\n",
             "mode: collaborative\nmode: privacy\ncommit_message_style: conventional\n",
             "mode: collaborative\n",
             "mode: invalid\ncommit_message_style: conventional\n",
@@ -223,6 +268,8 @@ class ProjectStateTests(unittest.TestCase):
                 config.write_text(content)
                 before = self.snapshot(self.project)
                 self.invoke("archive_goal.py", "--title", "old-goal", success=False)
+                self.invoke("init_project.py", success=False)
+                self.invoke("create_goal.py", payload=self.payload(), success=False)
                 self.assertEqual(self.snapshot(self.project), before)
         config.write_text(state.config_text("collaborative", "conventional", "en"))
         (self.base / "private/config.yaml").write_text(state.config_text("privacy", "phase", "en"))
