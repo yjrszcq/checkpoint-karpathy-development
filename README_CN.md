@@ -33,7 +33,7 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 https://github.com/yjrszcq/checkpoint-karpathy-development
 ```
 
-未指定 harness 时默认安装到 Shared；未指定范围时默认用户级，安装位置为 `~/.agents/skills/checkpoint-karpathy-development/`。也可以明确指定 harness、项目级安装或自定义路径。
+未指定 harness 和范围时，默认安装到 `~/.agents/skills/checkpoint-karpathy-development/`。也可以明确指定 harness、项目级安装或自定义路径。
 
 详细流程见 [Agent 安装说明](INSTALL.md)。
 

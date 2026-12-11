@@ -49,7 +49,7 @@ Install this skill by following INSTALL.md in the repository:
 https://github.com/yjrszcq/checkpoint-karpathy-development
 ```
 
-Without a specified harness, the agent defaults to Shared; without a specified scope, it uses user scope at `~/.agents/skills/checkpoint-karpathy-development/`. You can explicitly request another harness, project scope, or a custom path.
+With no harness or scope specified, installation defaults to `~/.agents/skills/checkpoint-karpathy-development/`. You can explicitly request another harness, project scope, or a custom path.
 
 [INSTALL.md](../INSTALL.md) provides agent instructions, supported paths, custom-directory options, updates, backups, and verification. The installer uses the root `SKILL.md`, `LICENSE`, and complete `references/`, `scripts/`, and `assets/` as its package source. It backs up previous installations outside skill discovery.
 

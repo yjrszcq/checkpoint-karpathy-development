@@ -49,7 +49,7 @@ Codex 用户级安装默认使用 `$CODEX_HOME/skills`，未设置或为空时�
 https://github.com/yjrszcq/checkpoint-karpathy-development
 ```
 
-未指定 harness 时默认安装到 Shared；未指定范围时默认用户级，安装位置为 `~/.agents/skills/checkpoint-karpathy-development/`。也可以明确指定 harness、项目级安装或自定义路径。
+未指定 harness 和范围时，默认安装到 `~/.agents/skills/checkpoint-karpathy-development/`。也可以明确指定 harness、项目级安装或自定义路径。
 
 [INSTALL.md](../INSTALL.md) 提供 agent 安装流程、支持路径、自定义目录、更新、备份和验证说明。安装源统一为根目录的 `SKILL.md`、`LICENSE` 和完整 `references/`、`scripts/`、`assets/`；已有安装先备份到技能扫描目录之外。
 
