@@ -20,6 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 
 | Harness | `--harness` 参数值 |
 |---|---|
+| Shared (.agents/skills) | `shared` |
 | Claude Code | `claude` |
 | Codex | `codex` |
 | Pi | `pi` |
@@ -29,7 +30,6 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 | DeepSeek Harness | `deepseek` |
 | Gemini CLI | `gemini` |
 | OpenCode | `opencode` |
-| Shared (.agents/skills) | `shared` |
 | Custom | `custom` |
 
 多个 harness 可写为 `--harness claude,cursor`；项目级安装使用 `--project /path/to/project`。本地仓库可运行 `bash install.sh --harness codex --source .`。

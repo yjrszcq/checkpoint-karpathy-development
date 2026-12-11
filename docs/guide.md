@@ -20,6 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 
 | Harness | `--harness` value |
 |---|---|
+| Shared (.agents/skills) | `shared` |
 | Claude Code | `claude` |
 | Codex | `codex` |
 | Pi | `pi` |
@@ -29,7 +30,6 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 | DeepSeek Harness | `deepseek` |
 | Gemini CLI | `gemini` |
 | OpenCode | `opencode` |
-| Shared (.agents/skills) | `shared` |
 | Custom | `custom` |
 
 Use `--harness claude,cursor` for multiple harnesses, or `--project /path/to/project` for project installation. For a local checkout, run `bash install.sh --harness codex --source .`.
