@@ -336,8 +336,9 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("Specify --harness", result.stderr)
         self.assertEqual(list(self.project.iterdir()), [])
 
-    def run_interactive(self, answers, success=True):
+    def run_interactive(self, answers, success=True, args=()):
         command = f"cat {shlex.quote(str(SCRIPT))} | bash -s -- --source {shlex.quote(str(ROOT))}"
+        command += "".join(" " + shlex.quote(arg) for arg in args)
         pid, master = pty.fork()
         if pid == 0:
             os.chdir(self.project)
@@ -385,8 +386,8 @@ class InstallerTests(unittest.TestCase):
         return transcript.decode()
 
     def test_interactive_selection_when_script_is_piped(self):
-        transcript = self.run_interactive([(b"> ", b"2,6"), (b"Install scope:", b"2")])
-        for label in ("1) Claude Code\r\n", "4) Oh My Pi\r\n", "8) Gemini CLI\r\n", "9) OpenCode\r\n"):
+        transcript = self.run_interactive([(b"> ", b"3,7"), (b"Install scope:", b"2")])
+        for label in ("1) Shared (.agents/skills)\r\n", "2) Claude Code\r\n", "5) Oh My Pi\r\n", "9) Gemini CLI\r\n", "10) OpenCode\r\n"):
             self.assertIn(label, transcript)
         self.assert_package(self.target())
         self.assert_package(self.project / PROJECT_DIRS["cursor"] / NAME)
@@ -403,16 +404,31 @@ class InstallerTests(unittest.TestCase):
         self.invoke("--harness", "shared", "--scope", "user", "--skills-dir", str(explicit))
         self.assert_package(explicit / NAME)
         listing = self.invoke("--list", source=False).stdout.splitlines()
-        self.assertEqual(listing[-2:], ["Shared (.agents/skills)", "Custom"])
+        self.assertEqual(listing[0], "Shared (.agents/skills)")
+        self.assertEqual(listing[-1], "Custom")
 
     def test_interactive_shared_installation_by_number_and_name(self):
-        for choice in (b"10", b"shared"):
+        for choice in (b"1", b"shared"):
             with self.subTest(choice=choice):
                 transcript = self.run_interactive([(b"> ", choice), (b"Install scope:", b"2")])
-                self.assertIn("10) Shared (.agents/skills)", transcript)
+                self.assertIn("1) Shared (.agents/skills)", transcript)
                 self.assertIn("11) Custom (enter installation path)", transcript)
                 self.assertNotIn("Skills directory (parent", transcript)
                 self.assert_package(self.project / ".agents/skills" / NAME)
+
+    def test_interactive_blank_target_defaults_to_shared(self):
+        for target in (b"", b"   "):
+            for scope in (b"", b"2"):
+                with self.subTest(target=target, scope=scope):
+                    transcript = self.run_interactive(
+                        [(b"> ", target), (b"Install scope:", scope)], args=("--dry-run",))
+                    self.assertIn("[default: 1 (Shared)]", transcript)
+                    if scope == b"2":
+                        self.assertIn(f"shared (project): {self.project / '.agents/skills' / NAME}", transcript)
+                    else:
+                        self.assertIn(f"shared (user): {Path.home() / '.agents/skills' / NAME}", transcript)
+                    self.assertNotIn("Skills directory (parent", transcript)
+                    self.assertEqual(list(self.project.iterdir()), [])
 
     def test_interactive_custom_installation_by_number_and_name(self):
         for choice in (b"11", b"custom"):

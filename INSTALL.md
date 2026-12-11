@@ -6,9 +6,9 @@ Repository: <https://github.com/yjrszcq/checkpoint-karpathy-development>
 
 ## Choose the destination
 
-Use the harness and installation scope specified by the user. Otherwise, use the current harness and user scope. If the current harness cannot be identified, ask which harness to use.
+Use the harness and installation scope specified by the user. If no harness is specified, use `shared`; if no scope is specified, use user scope. A request containing only the repository URL and an instruction to follow this guide therefore installs to `~/.agents/skills/checkpoint-karpathy-development/`. Do not infer a different target from the running harness or ask the user to choose an unspecified harness. Pass `--harness shared --scope user` explicitly for the default agent-assisted installation.
 
-Choose the actual installation location from the user's request and the active harness configuration. The paths below are defaults; inspect local discovery settings, active profiles, and existing installations as needed. Use the directory the running harness actually discovers, passing `--skills-dir` for a custom location. If the user gives the final `checkpoint-karpathy-development/` directory, pass its parent as `--skills-dir`.
+Choose the actual installation location from the user's request and the selected target's configuration. The paths below are defaults; inspect local discovery settings, active profiles, and existing installations as needed. For a harness-specific target, use its actual discovery directory, passing `--skills-dir` for a custom location. For the default `shared` target, retain the shared destination unless the user specifies another path. If the user gives the final `checkpoint-karpathy-development/` directory, pass its parent as `--skills-dir`.
 
 The installer supports Bash 3.2+ on Linux, macOS, and WSL. Remote installation needs `curl` and `tar`; local installation also works offline with `--source`. On other environments, use the manual package-copy procedure below and the harness's supported paths.
 
@@ -16,6 +16,7 @@ Standard skills parent directories are listed below. Each receives a `checkpoint
 
 | Harness | User scope | Project scope |
 |---|---|---|
+| Shared (`shared`) | `~/.agents/skills/` | `.agents/skills/` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `.claude/skills/` |
 | [Codex](https://developers.openai.com/codex/skills/) | `~/.codex/skills/` | `.codex/skills/` |
 | [Pi](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) | `~/.pi/agent/skills/` | `.pi/skills/` |
@@ -25,7 +26,6 @@ Standard skills parent directories are listed below. Each receives a `checkpoint
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md) | `~/.dsh/skills/` | `.dsh/skills/` |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `~/.gemini/skills/` | `.gemini/skills/` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `~/.config/opencode/skills/` | `.opencode/skills/` |
-| Shared (`shared`) | `~/.agents/skills/` | `.agents/skills/` |
 
 See the [harness identifiers table](docs/guide.md#harness-identifiers) for `--harness` values.
 
@@ -35,7 +35,7 @@ The installer honors `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR`, `
 
 Codex user installations use `$CODEX_HOME/skills`, falling back to `~/.codex/skills/` when `CODEX_HOME` is unset or empty. Codex project installations use `<project>/.codex/skills/`, independently of `CODEX_HOME`; the `shared` target uses `.agents/skills/`. An explicit `--skills-dir` takes precedence in either scope. This is the installer's default destination policy; Codex also documents `~/.agents/skills/` for user skill discovery. Existing installations are not automatically moved.
 
-The `shared` target appears immediately above `custom` in the menu. It uses `~/.agents/skills/` for user scope and `<project>/.agents/skills/` for project scope, independently of `CODEX_HOME`. Use `--harness shared --scope user` or `--harness shared --project /absolute/path/to/project`. Shared can be combined with other targets; identical destinations install once. `--skills-dir` can override its destination under the same single-target rule. Only harnesses that discover the shared directory will load skills installed there.
+The `shared` target is the first menu option and is selected by default when you press Enter at the target prompt. It uses `~/.agents/skills/` for user scope and `<project>/.agents/skills/` for project scope, independently of `CODEX_HOME`. Use `--harness shared --scope user` or `--harness shared --project /absolute/path/to/project`. Shared can be combined with other targets; identical destinations install once. `--skills-dir` can override its destination under the same single-target rule. Only harnesses that discover the shared directory will load skills installed there.
 
 Several harnesses also read shared `.agents/skills/` or other tools' directories. Check for an existing installation before adding another copy; a shared copy may already satisfy the user's request. Resolve differing existing copies with the user before proceeding.
 
@@ -44,10 +44,10 @@ Several harnesses also read shared `.agents/skills/` or other tools' directories
 If you have a local checkout, inspect `install.sh`, `SKILL.md`, and the linked references, then run from the checkout:
 
 ```bash
-bash install.sh --harness codex --scope user --source .
+bash install.sh --harness shared --scope user --source .
 ```
 
-Use the chosen harness in place of `codex`. For project scope, supply the actual project root:
+Use a user-specified harness in place of `shared`. For project scope, supply the actual project root:
 
 ```bash
 bash install.sh --harness claude --project /absolute/path/to/project --source .
@@ -66,7 +66,7 @@ This installs into `/actual/path/to/skills/checkpoint-karpathy-development/`. Re
 Without a checkout, download and inspect the installer before executing it, or use the user's requested remote command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-development/main/install.sh | bash -s -- --harness codex --scope user
+curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-development/main/install.sh | bash -s -- --harness shared --scope user
 ```
 
 For interactive human installation, omit the arguments after `bash`. Select `custom` on its own to enter a skills parent directory manually; no scope selection is needed for this explicit path. The menu reads interactive input from `/dev/tty`. Agents should pass explicit arguments. Without a terminal, omitting `--harness` fails with guidance.

@@ -4,8 +4,8 @@ set -euo pipefail
 
 SKILL_NAME=checkpoint-karpathy-development
 REPOSITORY=yjrszcq/checkpoint-karpathy-development
-HARNESS_LIST=(claude codex pi ohmypi antigravity cursor deepseek gemini opencode shared custom)
-HARNESS_NAMES=('Claude Code' 'Codex' 'Pi' 'Oh My Pi' 'Antigravity' 'Cursor' 'DeepSeek Harness' 'Gemini CLI' 'OpenCode' 'Shared (.agents/skills)' 'Custom')
+HARNESS_LIST=(shared claude codex pi ohmypi antigravity cursor deepseek gemini opencode custom)
+HARNESS_NAMES=('Shared (.agents/skills)' 'Claude Code' 'Codex' 'Pi' 'Oh My Pi' 'Antigravity' 'Cursor' 'DeepSeek Harness' 'Gemini CLI' 'OpenCode' 'Custom')
 selected=()
 scope=
 project_dir=
@@ -25,7 +25,7 @@ usage() {
 Checkpoint Karpathy skill installer
 
 Usage: bash install.sh [OPTIONS]
-  --harness NAME[,NAME...]  Select one or more harnesses (repeatable).
+  --harness NAME[,NAME...]  Select one or more harnesses (repeatable; interactive default: shared).
   --scope user|project     Default: user; interactive selection if no harness given.
   --project PATH           Project root; implies --scope project.
   --skills-dir PATH        Override the skills parent directory (one harness only).
@@ -35,13 +35,14 @@ Usage: bash install.sh [OPTIONS]
   --list                   List harness names.
   -h, --help               Show this help.
 
-Harnesses: Claude Code, Codex, Pi, Oh My Pi, Antigravity, Cursor,
-  DeepSeek Harness, Gemini CLI, OpenCode, Shared, Custom.
+Harnesses: Shared, Claude Code, Codex, Pi, Oh My Pi, Antigravity, Cursor,
+  DeepSeek Harness, Gemini CLI, OpenCode, Custom.
 For --harness identifiers, see:
   https://github.com/yjrszcq/checkpoint-karpathy-development/blob/main/docs/guide.md#harness-identifiers
 Use --harness shared for ~/.agents/skills (user) or .agents/skills (project).
 Use --harness custom --skills-dir PATH for other compatible harnesses.
 With no --harness, read an interactive menu from /dev/tty (also works with curl | bash).
+Press Enter at the target prompt to select Shared (the first option).
 Select custom to enter the skills parent directory; the skill folder is added inside it.
 
 Examples:
@@ -104,7 +105,7 @@ if [[ ${#selected[@]} -eq 0 ]]; then
   if ! { exec 3<>/dev/tty; } 2>/dev/null; then
     die 'No terminal available. Specify --harness NAME and optionally --scope user|project.'
   fi
-  printf 'Select installation targets by number (separated by spaces or commas):\n' >&3
+  printf 'Select installation targets by number (separated by spaces or commas) [default: 1 (Shared)]:\n' >&3
   for ((i=0; i<${#HARNESS_LIST[@]}; i++)); do
     if [[ "${HARNESS_LIST[$i]}" == custom ]]; then
       printf '  %s) Custom (enter installation path)\n' "$((i+1))" >&3
@@ -114,6 +115,7 @@ if [[ ${#selected[@]} -eq 0 ]]; then
   done
   printf '> ' >&3
   IFS= read -r answer <&3 || die 'No harness selected.'
+  [[ -n "${answer//[[:space:]]/}" ]] || answer=1
   answer=${answer//,/ }
   read -r -a choices <<< "$answer"
   for choice in ${choices[@]+"${choices[@]}"}; do

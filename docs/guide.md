@@ -36,7 +36,7 @@ Use `--harness claude,cursor` for multiple harnesses, or `--project /path/to/pro
 
 Codex user installations default to `$CODEX_HOME/skills`, or `~/.codex/skills/` when `CODEX_HOME` is unset or empty. Codex project installations use `.codex/skills/`, independently of `CODEX_HOME`; select `shared` to use `.agents/skills/`. `--skills-dir` overrides either destination; existing installations are not automatically moved.
 
-Select `Shared (.agents/skills)` immediately above `Custom` to use the shared directory: `~/.agents/skills/` for user scope, or `.agents/skills/` under the project root for project scope. The command-line equivalent is `--harness shared --scope user` or `--harness shared --project /path/to/project`. This target is independent of `CODEX_HOME`; only agents that discover the shared directory can use it. It can be combined with other targets; identical destinations install once.
+The first menu option, `Shared (.agents/skills)`, is selected by default when you press Enter at the target prompt. It uses the shared directory: `~/.agents/skills/` for user scope, or `.agents/skills/` under the project root for project scope. The command-line equivalent is `--harness shared --scope user` or `--harness shared --project /path/to/project`. This target is independent of `CODEX_HOME`; only agents that discover the shared directory can use it. It can be combined with other targets; identical destinations install once.
 
 Select `custom` in the interactive menu to enter a skills directory manually, or pass `--harness custom --skills-dir /actual/path/to/skills`. The installer creates `checkpoint-karpathy-development/` inside that directory.
 
@@ -45,10 +45,11 @@ Select `custom` in the interactive menu to enter a skills directory manually, or
 Send your agent the repository link with an installation request, for example:
 
 ```text
-Install this skill for my current harness:
+Install this skill by following INSTALL.md in the repository:
 https://github.com/yjrszcq/checkpoint-karpathy-development
-Follow INSTALL.md in the repository.
 ```
+
+Without a specified harness, the agent defaults to Shared; without a specified scope, it uses user scope at `~/.agents/skills/checkpoint-karpathy-development/`. You can explicitly request another harness, project scope, or a custom path.
 
 [INSTALL.md](../INSTALL.md) provides agent instructions, supported paths, custom-directory options, updates, backups, and verification. The installer uses the root `SKILL.md`, `LICENSE`, and complete `references/`, `scripts/`, and `assets/` as its package source. It backs up previous installations outside skill discovery.
 

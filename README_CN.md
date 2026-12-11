@@ -29,11 +29,13 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 将下面这段话发给 agent：
 
 ```text
-请按照仓库中的 INSTALL.md，为我当前使用的 harness 安装这个技能：
+请按照仓库中的 INSTALL.md，为我安装这个技能：
 https://github.com/yjrszcq/checkpoint-karpathy-development
 ```
 
-也可以在请求中指定 harness、项目级安装或自定义安装路径。详细流程见 [Agent 安装说明](INSTALL.md)。
+未指定 harness 时默认安装到 Shared；未指定范围时默认用户级，安装位置为 `~/.agents/skills/checkpoint-karpathy-development/`。也可以明确指定 harness、项目级安装或自定义路径。
+
+详细流程见 [Agent 安装说明](INSTALL.md)。
 
 ## 使用
 

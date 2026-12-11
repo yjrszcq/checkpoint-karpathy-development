@@ -29,11 +29,13 @@ For custom paths, project installations, and other harnesses, see the [installat
 Send this request to your agent:
 
 ```text
-Install this skill for my current harness by following INSTALL.md in the repository:
+Install this skill by following INSTALL.md in the repository:
 https://github.com/yjrszcq/checkpoint-karpathy-development
 ```
 
-You can specify a harness, project scope, or custom installation path in the request. See the [agent installation guide](INSTALL.md) for details.
+Without a specified harness, the agent defaults to Shared; without a specified scope, it uses user scope at `~/.agents/skills/checkpoint-karpathy-development/`. You can explicitly request another harness, project scope, or a custom path.
+
+See the [agent installation guide](INSTALL.md) for details.
 
 ## Usage
 

@@ -36,7 +36,7 @@ curl -fsSL https://raw.githubusercontent.com/yjrszcq/checkpoint-karpathy-develop
 
 Codex 用户级安装默认使用 `$CODEX_HOME/skills`，未设置或为空时使用 `~/.codex/skills/`；Codex 项目级安装使用 `.codex/skills/`，不受 `CODEX_HOME` 影响；需要 `.agents/skills/` 时选择 `shared`。`--skills-dir` 可覆盖两种安装位置，已有安装不会自动迁移。
 
-在 Custom 上方选择 `Shared (.agents/skills)` 可安装到共享目录：用户级为 `~/.agents/skills/`，项目级为项目根目录下的 `.agents/skills/`。命令行使用 `--harness shared --scope user` 或 `--harness shared --project /path/to/project`。共享选项不受 `CODEX_HOME` 影响，供支持读取该目录的 Agent 使用；可与其他目标一起选择，相同目的地仅安装一次。
+菜单第一项为 `Shared (.agents/skills)`，在目标选择处直接回车默认选中它，安装到共享目录：用户级为 `~/.agents/skills/`，项目级为项目根目录下的 `.agents/skills/`。命令行使用 `--harness shared --scope user` 或 `--harness shared --project /path/to/project`。共享选项不受 `CODEX_HOME` 影响，供支持读取该目录的 Agent 使用；可与其他目标一起选择，相同目的地仅安装一次。
 
 在交互菜单选择 `custom`，即可手动输入技能目录；也可使用参数 `--harness custom --skills-dir /实际路径/skills`。安装器会在该目录下创建 `checkpoint-karpathy-development/`。
 
@@ -45,10 +45,11 @@ Codex 用户级安装默认使用 `$CODEX_HOME/skills`，未设置或为空时�
 把仓库链接和安装要求一起发给 agent，例如：
 
 ```text
-帮我给当前使用的 harness 安装这个技能：
+请按照仓库中的 INSTALL.md，为我安装这个技能：
 https://github.com/yjrszcq/checkpoint-karpathy-development
-请按照仓库里的 INSTALL.md 安装。
 ```
+
+未指定 harness 时默认安装到 Shared；未指定范围时默认用户级，安装位置为 `~/.agents/skills/checkpoint-karpathy-development/`。也可以明确指定 harness、项目级安装或自定义路径。
 
 [INSTALL.md](../INSTALL.md) 提供 agent 安装流程、支持路径、自定义目录、更新、备份和验证说明。安装源统一为根目录的 `SKILL.md`、`LICENSE` 和完整 `references/`、`scripts/`、`assets/`；已有安装先备份到技能扫描目录之外。
 
